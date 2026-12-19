@@ -146,12 +146,11 @@ Harness 贵了 20 多倍，但输出质量的差异立竿见影。
 | --- | --- |
 | 矩形填充工具允许点击拖动用所选瓦片填充矩形区域 | **FAIL** — 工具只在拖动开始/结束点放置瓦片，而不是填充区域。`fillRectangle` 函数存在但没有在 mouseUp 上正确触发。 |
 | 用户可以选择并删除已放置的实体生成点 | **FAIL** — 删除键处理程序在 `LevelEditor.tsx:892` 要求同时设置 `selection` 和 `selectedEntityId`，但点击一个实体只设置 `selectedEntityId`。条件应该是 `selection \|\| (selectedEntityId && activeLayer === 'entity')`。 |
-| 用户可以通过 API 重新排序动画帧 | **FAIL** — `PUT /frames/reorder` 路由定义在 `/{frame_id}` 路由之后。FastAPI 将 'r`eorder`' 匹配为 frame\_id 整数并返回 422："无法将字符串解析为整数"。 |
+| 用户可以通过 API 重新排序动画帧 | **FAIL** — `PUT /frames/reorder` 路由定义在 `/{frame_id}` 路由之后。FastAPI 将 'reorder' 匹配为 frame\_id 整数并返回 422："无法将字符串解析为整数"。 |
 
 让评估器达到这个表现水平需要工作。开箱即用，Claude 是一个糟糕的 QA Agent。在早期运行中，我看到它识别出合法的问题，然后说服自己这些问题没什么大不了，并批准了工作。它也倾向于表面化测试，而不是深入边缘案例，因此更微妙的 bug 经常被遗漏。调优循环是阅读评估器的日志，找到其判断与我的判断不同的地方，并更新 QA 的提示以解决这些问题。经过几轮这种开发循环后，评估器的评分方式才变得合理。即便如此，Harness 的输出显示了模型 QA 能力的局限性：小布局问题、某些地方感觉不直观的交互，以及评估器没有彻底测试的更深层功能中未被发现的 bug。显然还有更多的验证空间可以通过进一步调优来获取。但与 Solo 运行相比——应用程序的核心功能根本无法工作——提升是明显的。
 
-###     
-迭代 Harness
+### 迭代 Harness
 
 第一批 Harness 结果令人鼓舞，但它也很笨重、缓慢且昂贵。合理的下一步是在不降低性能的情况下找到简化 Harness 的方法。这部分出于常识，部分出于一个更普遍的原则：Harness 中的每个组件都编码了一个关于模型自身无法做到什么的假设，这些假设值得进行压力测试，因为它们可能是错误的，而且会随着模型改进而迅速过时。我们关于[构建有效 Agent](https://www.anthropic.com/research/building-effective-agents) 的博客文章将基本思想表述为"找到最简单的解决方案，只有在需要时才增加复杂性"，这是任何维护 Agent Harness 的人都会持续看到的模式。
 
@@ -214,15 +213,13 @@ Harness 贵了 20 多倍，但输出质量的差异立竿见影。
 
 从这项工作中，我的信念是：随着模型改进，有趣的 Harness 组合空间不会缩小。相反，它在移动，对于 AI 工程师来说，有趣的工作是不断寻找下一个新的组合。
 
-##     
-致谢
+## 致谢
 
 特别感谢 Mike Krieger、Michael Agaby、Justin Young、Jeremy Hadfield、David Hershey、Julius Tarng、Xiaoyi Zhang、Barry Zhang、Orowa Sidker、Michael Tingley、Ibrahim Madha、Martina Long 和 Canyon Robbins 对这项工作的贡献。
 
 也感谢 Jake Eaton、Alyssa Leonard 和 Stef Sequeira 在文章构思方面的帮助。
 
-##     
-附录
+## 附录
 
 规划器 Agent 生成的示例计划。
 
