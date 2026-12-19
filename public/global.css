@@ -327,6 +327,12 @@ a:hover {
   background: color-mix(in oklab, var(--color-pale) 75%, var(--color-teal));
 }
 
+.badge-series {
+  background: color-mix(in srgb, var(--color-terracotta) 16%, var(--color-cream));
+  color: var(--color-terracotta-deep);
+  letter-spacing: 0.12em;
+}
+
 .post-card .title {
   font-weight: 500;
   font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.5rem);
@@ -457,6 +463,161 @@ a:hover {
 
 .post-footer .back {
   text-decoration: none;
+}
+
+.series-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+.series-context a {
+  color: var(--color-accent-strong);
+  text-decoration: none;
+}
+
+.series-context a:hover {
+  color: var(--color-highlight);
+}
+
+.series-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 3rem;
+}
+
+.series-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  text-decoration: none;
+  color: var(--color-text);
+  min-height: 5.5rem;
+}
+
+.series-pager-link:hover {
+  color: var(--color-accent-strong);
+  border-color: color-mix(in srgb, var(--color-teal) 55%, var(--color-border));
+}
+
+.series-pager-next {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.series-pager-dir {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.series-pager-title {
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.series-overview {
+  margin-bottom: 2rem;
+}
+
+.series-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.series-panel h2,
+.series-section h2 {
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: var(--color-accent-strong);
+  margin-bottom: 0.85rem;
+}
+
+.series-recommend-list {
+  padding-left: 1.2rem;
+}
+
+.series-recommend-list li + li {
+  margin-top: 0.7rem;
+}
+
+.series-recommend-list a {
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.series-recommend-list a:hover {
+  color: var(--color-accent-strong);
+}
+
+.series-source-note {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 2rem;
+}
+
+.series-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.series-article-list {
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.series-article-list li {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.series-article-link {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.75rem;
+  padding-block: 0.95rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.series-article-link:hover .series-article-title {
+  color: var(--color-accent-strong);
+}
+
+.series-article-index {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  padding-top: 0.15rem;
+}
+
+.series-article-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.series-article-title {
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.series-article-meta {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  margin-top: 0.2rem;
 }
 
 /* ============================================================
@@ -638,6 +799,14 @@ a:hover {
     font-size: 1.1rem;
   }
 
+  .series-pager {
+    grid-template-columns: 1fr;
+  }
+
+  .series-pager-next {
+    text-align: left;
+    align-items: flex-start;
+  }
 }
 
 /* ============================================================

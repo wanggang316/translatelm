@@ -21,11 +21,29 @@ const base = (() => {
 export default defineConfig({
   site,
   base,
+  vite: {
+    build: {
+      rollupOptions: {
+        onwarn(warning, warn) {
+          if (
+            warning.message?.includes('matchHostname') &&
+            warning.message?.includes('never used')
+          ) {
+            return;
+          }
+          warn(warning);
+        },
+      },
+    },
+  },
   markdown: {
     shikiConfig: {
       // light theme matching the cream/teal paper aesthetic (as on bhugo.dev)
       theme: 'vitesse-light',
       wrap: false,
+      langAlias: {
+        snippet: 'plaintext',
+      },
     },
   },
 });

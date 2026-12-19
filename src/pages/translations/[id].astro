@@ -2,7 +2,9 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { readingTimeMinutes } from '../../utils/reading-time';
+import { formatSeriesPosition, getSeriesMembership } from '../../utils/series';
 import { formatDate, translatedAt } from '../../utils/translation';
+import { withBase } from '../../utils/url';
 
 export async function getStaticPaths() {
   const translations = await getCollection('translations');
@@ -15,15 +17,24 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const published = translatedAt(entry);
-const baseUrl = import.meta.env.BASE_URL.endsWith('/')
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
+const membership = await getSeriesMembership(entry.id);
 ---
 
 <BaseLayout title={entry.data.title} description={`${entry.data.title} — TranslateLM`}>
   <div class="container">
     <article class="post">
       <header class="post-header">
+        {membership && (
+          <p class="series-context">
+            <a href={withBase(`series/${membership.series.slug}/`)}>
+              {membership.series.entry.data.title}
+            </a>
+            <span aria-hidden="true">·</span>
+            <span>{membership.article.sectionTitle}</span>
+            <span aria-hidden="true">·</span>
+            <span>{formatSeriesPosition(membership.article.index, membership.series.articleCount)}</span>
+          </p>
+        )}
         <p class="meta">
           <time datetime={published.toISOString()}>
             {formatDate(published)}
@@ -70,8 +81,36 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         <Content />
       </div>
 
+      {membership && (
+        <nav class="series-pager" aria-label="系列文章导航">
+          {membership.prev ? (
+            <a class="series-pager-link series-pager-prev" href={withBase(`translations/${membership.prev.entry.id}/`)}>
+              <span class="series-pager-dir">← 上一篇</span>
+              <span class="series-pager-title">{membership.prev.entry.data.title}</span>
+            </a>
+          ) : (
+            <span></span>
+          )}
+          {membership.next ? (
+            <a class="series-pager-link series-pager-next" href={withBase(`translations/${membership.next.entry.id}/`)}>
+              <span class="series-pager-dir">下一篇 →</span>
+              <span class="series-pager-title">{membership.next.entry.data.title}</span>
+            </a>
+          ) : (
+            <span></span>
+          )}
+        </nav>
+      )}
+
       <footer class="post-footer">
-        <a class="back" href={baseUrl}>← 返回首页</a>
+        {membership ? (
+          <a class="back" href={withBase(`series/${membership.series.slug}/`)}>← 返回系列</a>
+        ) : (
+          <a class="back" href={withBase()}>← 返回首页</a>
+        )}
+        {membership && (
+          <a class="back" href={withBase()}>← 返回首页</a>
+        )}
       </footer>
     </article>
   </div>

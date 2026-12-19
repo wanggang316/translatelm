@@ -1,0 +1,133 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, translatedAt } from '../../utils/translation';
+import {
+  formatArticleCount,
+  formatSeriesPosition,
+  loadSeriesCatalog,
+} from '../../utils/series';
+import { withBase } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const { series } = await loadSeriesCatalog();
+  return series.map((resolved) => ({
+    params: { slug: resolved.slug },
+    props: { series: resolved },
+  }));
+}
+
+const { series } = Astro.props;
+const { entry } = series;
+const { Content } = await render(entry);
+const hasBody = Boolean(entry.body?.trim());
+---
+
+<BaseLayout title={entry.data.title} description={`${entry.data.title} — TranslateLM`}>
+  <div class="container">
+    <article class="post series-page">
+      <header class="post-header">
+        <p class="meta">
+          <time datetime={series.date.toISOString()}>
+            {formatDate(series.date)}
+          </time>
+          <span aria-hidden="true">·</span>
+          <span>{formatArticleCount(series.articleCount)}</span>
+        </p>
+        <p class="badges">
+          <span class="badge badge-series">系列</span>
+          {entry.data.source && <span class="badge">{entry.data.source}</span>}
+        </p>
+        <h1 class="post-title">{entry.data.title}</h1>
+        <p class="post-description">
+          {entry.data.originalTitle && (
+            <>
+              {entry.data.sourceUrl ? (
+                <a href={entry.data.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  {entry.data.originalTitle}
+                </a>
+              ) : (
+                entry.data.originalTitle
+              )}
+              <span aria-hidden="true"> · </span>
+            </>
+          )}
+          {entry.data.description}
+        </p>
+        {entry.data.tags.length > 0 && (
+          <ul class="tags" role="list">
+            {entry.data.tags.map((tag) => (
+              <li class="tag">{tag}</li>
+            ))}
+          </ul>
+        )}
+      </header>
+
+      {hasBody && (
+        <div class="prose series-overview">
+          <Content />
+        </div>
+      )}
+
+      {series.recommended.length > 0 && (
+        <section class="series-panel" aria-labelledby="series-recommended-heading">
+          <h2 id="series-recommended-heading">建议先读</h2>
+          <ol class="series-recommend-list">
+            {series.recommended.map((article) => (
+              <li>
+                <a href={withBase(`translations/${article.entry.id}/`)}>
+                  {article.entry.data.title}
+                </a>
+                <span class="series-article-meta">
+                  {article.sectionTitle}
+                  <span aria-hidden="true"> · </span>
+                  {formatSeriesPosition(article.index, series.articleCount)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {entry.data.sourceNote && (
+        <p class="series-source-note">{entry.data.sourceNote}</p>
+      )}
+
+      <div class="series-toc">
+        {series.sections.map((section) => (
+          <section class="series-section" aria-labelledby={`section-${section.id}`}>
+            <h2 id={`section-${section.id}`}>{section.title}</h2>
+            <ol class="series-article-list">
+              {section.articles.map((article) => {
+                const published = translatedAt(article.entry);
+                return (
+                  <li>
+                    <a class="series-article-link" href={withBase(`translations/${article.entry.id}/`)}>
+                      <span class="series-article-index">{article.index}</span>
+                      <span class="series-article-body">
+                        <span class="series-article-title">{article.entry.data.title}</span>
+                        <span class="series-article-meta">
+                          {article.entry.data.originalTitle && (
+                            <>
+                              <span>{article.entry.data.originalTitle}</span>
+                              <span aria-hidden="true"> · </span>
+                            </>
+                          )}
+                          <time datetime={published.toISOString()}>{formatDate(published)}</time>
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ))}
+      </div>
+
+      <footer class="post-footer">
+        <a class="back" href={withBase()}>← 返回首页</a>
+      </footer>
+    </article>
+  </div>
+</BaseLayout>

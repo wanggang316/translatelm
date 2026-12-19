@@ -1,27 +1,39 @@
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
-import { byTranslatedDesc, translatedAt } from '../utils/translation';
-
-const baseUrl = import.meta.env.BASE_URL.endsWith('/')
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
+import { loadSeriesCatalog } from '../utils/series';
+import { translatedAt } from '../utils/translation';
+import { withBase } from '../utils/url';
 
 export async function GET(context: APIContext) {
-  const translations = await getCollection('translations');
-  const sorted = translations.sort(byTranslatedDesc);
+  const { series, translations } = await loadSeriesCatalog();
+
+  const articleItems = translations.map((entry) => ({
+    title: entry.data.title,
+    pubDate: translatedAt(entry),
+    description: entry.data.originalTitle,
+    link: withBase(`translations/${entry.id}/`),
+    categories: entry.data.tags,
+  }));
+
+  const seriesItems = series.map((resolved) => ({
+    title: resolved.entry.data.title,
+    pubDate: resolved.date,
+    description: resolved.entry.data.description,
+    link: withBase(`series/${resolved.slug}/`),
+    categories: ['系列', ...resolved.entry.data.tags],
+  }));
+
+  const items = [...articleItems, ...seriesItems].sort((a, b) => {
+    const diff = b.pubDate.getTime() - a.pubDate.getTime();
+    if (diff !== 0) return diff;
+    return a.link < b.link ? 1 : a.link > b.link ? -1 : 0;
+  });
 
   return rss({
     title: 'TranslateLM',
     description: 'AI 领域优质文章翻译',
     site: context.site ?? 'http://localhost:4321/',
-    items: sorted.map((entry) => ({
-      title: entry.data.title,
-      pubDate: translatedAt(entry),
-      description: entry.data.originalTitle,
-      link: `${baseUrl}translations/${entry.id}/`,
-      categories: entry.data.tags,
-    })),
+    items,
     customData: '<language>zh-CN</language>',
   });
 }
