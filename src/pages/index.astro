@@ -1,14 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { readingTimeMinutes } from '../utils/reading-time';
-import { byTranslatedDesc, formatDate, translatedAt } from '../utils/translation';
+import { formatArticleCount, getHomeItems } from '../utils/series';
+import { formatDate, translatedAt } from '../utils/translation';
+import { withBase } from '../utils/url';
 
-const allTranslations = await getCollection('translations');
-const sorted = allTranslations.sort(byTranslatedDesc);
-const baseUrl = import.meta.env.BASE_URL.endsWith('/')
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
+const items = await getHomeItems();
 ---
 
 <BaseLayout>
@@ -19,68 +16,115 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         <h1 class="page-title">AI 领域优质文章翻译</h1>
       </header>
 
-      {sorted.length === 0 ? (
+      {items.length === 0 ? (
         <p class="empty">
           暂无译文 —— 将 Markdown 文件放入 <code>src/content/translations/</code> 即可。
         </p>
       ) : (
         <div class="post-list">
-          {sorted.map((entry) => {
+          {items.map((item) => {
+            if (item.kind === 'series') {
+              const { series } = item;
+              const { entry } = series;
+              return (
+                <article class="post-card post-card-series">
+                  <p class="meta">
+                    <time datetime={series.date.toISOString()}>
+                      {formatDate(series.date)}
+                    </time>
+                    <span aria-hidden="true">·</span>
+                    <span>{formatArticleCount(series.articleCount)}</span>
+                    {entry.data.sourceUrl && (
+                      <a
+                        href={entry.data.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-original"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                          <polyline points="15 3 21 3 21 9"></polyline>
+                          <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                        原文
+                      </a>
+                    )}
+                  </p>
+                  <p class="badges">
+                    <span class="badge badge-series">系列</span>
+                    {entry.data.source && <span class="badge">{entry.data.source}</span>}
+                  </p>
+                  <h2 class="title">
+                    <a href={withBase(`series/${series.slug}/`)}>{entry.data.title}</a>
+                  </h2>
+                  <p class="description">{entry.data.description}</p>
+                  {entry.data.tags.length > 0 && (
+                    <ul class="tags" role="list">
+                      {entry.data.tags.map((tag) => (
+                        <li class="tag">{tag}</li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              );
+            }
+
+            const { entry } = item;
             const published = translatedAt(entry);
             return (
-            <article class="post-card">
-              <p class="meta">
-                <time datetime={published.toISOString()}>
-                  {formatDate(published)}
-                </time>
-                <span aria-hidden="true">·</span>
-                <span>{readingTimeMinutes(entry.body ?? '')} 分钟阅读</span>
-                {entry.data.originalUrl && (
-                  <a
-                    href={entry.data.originalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn-original"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                    原文
-                  </a>
-                )}
-              </p>
-              {entry.data.source && (
-                <p class="badges">
-                  <span class="badge">{entry.data.source}</span>
-                </p>
-              )}
-              <h2 class="title">
-                <a href={`${baseUrl}translations/${entry.id}/`}>{entry.data.title}</a>
-              </h2>
-              <p class="description">
-                {entry.data.originalTitle && (
-                  <>
-                    <span>{entry.data.originalTitle}</span>
-                    <span aria-hidden="true"> · </span>
-                  </>
-                )}
-                <span>
-                  原文发布于{' '}
-                  <time datetime={entry.data.date.toISOString()}>
-                    {formatDate(entry.data.date)}
+              <article class="post-card">
+                <p class="meta">
+                  <time datetime={published.toISOString()}>
+                    {formatDate(published)}
                   </time>
-                </span>
-              </p>
-              {entry.data.tags.length > 0 && (
-                <ul class="tags" role="list">
-                  {entry.data.tags.map((tag) => (
-                    <li class="tag">{tag}</li>
-                  ))}
-                </ul>
-              )}
-            </article>
+                  <span aria-hidden="true">·</span>
+                  <span>{readingTimeMinutes(entry.body ?? '')} 分钟阅读</span>
+                  {entry.data.originalUrl && (
+                    <a
+                      href={entry.data.originalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-original"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                      </svg>
+                      原文
+                    </a>
+                  )}
+                </p>
+                {entry.data.source && (
+                  <p class="badges">
+                    <span class="badge">{entry.data.source}</span>
+                  </p>
+                )}
+                <h2 class="title">
+                  <a href={withBase(`translations/${entry.id}/`)}>{entry.data.title}</a>
+                </h2>
+                <p class="description">
+                  {entry.data.originalTitle && (
+                    <>
+                      <span>{entry.data.originalTitle}</span>
+                      <span aria-hidden="true"> · </span>
+                    </>
+                  )}
+                  <span>
+                    原文发布于{' '}
+                    <time datetime={entry.data.date.toISOString()}>
+                      {formatDate(entry.data.date)}
+                    </time>
+                  </span>
+                </p>
+                {entry.data.tags.length > 0 && (
+                  <ul class="tags" role="list">
+                    {entry.data.tags.map((tag) => (
+                      <li class="tag">{tag}</li>
+                    ))}
+                  </ul>
+                )}
+              </article>
             );
           })}
         </div>
